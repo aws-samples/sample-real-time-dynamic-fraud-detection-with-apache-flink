@@ -1,0 +1,27 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: fraud-detection-api
+
+# Kafka Configuration
+kafka:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+# AWS DynamoDB Configuration
+aws:
+  region: ${AWS_REGION:us-east-1}
+  access-key-id: ${AWS_ACCESS_KEY_ID:}
+  secret-access-key: ${AWS_SECRET_ACCESS_KEY:}
+
+# Generator Service URL
+generator:
+  url: ${GENERATOR_URL:http://localhost:8085}
+
+# Logging
+logging:
+  level:
+    com.fraudguard: INFO
+    software.amazon.awssdk: WARN
+    root: INFO 
