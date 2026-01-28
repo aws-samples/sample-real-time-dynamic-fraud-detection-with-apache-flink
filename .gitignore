@@ -63,3 +63,5 @@ logs/
 *.tmp
 *.bak
 *.cache
+CDK_NAG_FULL_OUTPUT.txt
+cdk-nag-output.txt
