@@ -1,144 +1,191 @@
 # 🚨 Dynamic Fraud Detection Engine
 
-Real-time fraud detection system built with Apache Flink, Kafka, DynamoDB, and React.
+Real-time fraud detection system built with Apache Flink, AWS Managed Streaming for Kafka (MSK), DynamoDB, and React.
 
 ## Architecture
 
 ```
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
 │  React Frontend │◄──►│  Spring Boot API │◄──►│    DynamoDB     │
-│  (Port 3000)    │    │   (Port 8082)    │    │  (Rules Store)  │
+│   (ECS/ALB)     │    │   (ECS/ALB)      │    │  (Rules/Alerts) │
 └─────────────────┘    └──────────────────┘    └─────────────────┘
                                 │                       │
                                 ▼                       ▼
                         ┌──────────────┐    ┌─────────────────────┐
-                        │    Kafka     │◄──►│   Apache Flink      │
-                        │ (Port 9092)  │    │ (Stream Processing) │
+                        │   AWS MSK    │◄──►│  Managed Flink      │
+                        │  (IAM Auth)  │    │ (Stream Processing) │
                         └──────────────┘    └─────────────────────┘
 ```
+
+## Features
+
+- ✅ Real-time fraud detection with Apache Flink
+- ✅ Dynamic rule engine with DynamoDB Streams
+- ✅ Kafka-based event streaming (AWS MSK)
+- ✅ React dashboard with live metrics
+- ✅ Automated transaction generator
+- ✅ Multiple fraud detection patterns (velocity, amount, location, etc.)
+- ✅ Fully automated AWS deployment with CDK
 
 ## Project Structure
 
 ```
-├── cdk-infrastructure/       # AWS CDK deployment (MSK, Flink, DynamoDB, EC2)
+├── cdk-infrastructure/       # AWS CDK deployment
 ├── fraud-detection-api/      # Spring Boot REST API
 ├── fraud-detection-frontend/ # React dashboard
-├── fraud-data-generator/     # Test transaction generator
-├── fsi-streaming-project/    # Apache Flink application
-├── docker/                   # Docker configurations
-├── scripts/                  # Setup and security scripts
-└── docker-compose.yml        # Local development infrastructure (Kafka)
+├── fraud-data-generator/     # Transaction generator
+└── fsi-streaming-project/    # Apache Flink application
 ```
 
-## Quick Start (Local Development)
+## Prerequisites
 
-### Prerequisites
-- Docker & Docker Compose
-- Java 11+
-- Node.js 18+
-- Maven 3.6+
-- AWS CLI configured with credentials
+- **AWS Account** with appropriate permissions
+- **AWS CLI** configured (`aws configure`)
+- **Node.js 18+** and npm
+- **Docker Desktop** running
+- **Maven 3.6+** and Java 11
 
-### 1. Start Infrastructure
+## Deployment
+
+### 1. Build Flink Application
 
 ```bash
-# Create DynamoDB tables and start Kafka
-./scripts/setup-local.sh
-```
-
-### 2. Run Applications
-
-**Option A: IntelliJ (Recommended)**
-1. Open `fsi-streaming-project` - Run `DataStreamJob.java`
-2. Open `fraud-detection-api` - Run `FraudDetectionApiApplication.java`
-3. Open `fraud-data-generator` - Run `FraudDataGeneratorApplication.java`
-
-**Option B: Command Line**
-```bash
-# Terminal 1: Flink Application
 cd fsi-streaming-project
-mvn clean package
-java -jar target/fsi-streaming-project-1.0-SNAPSHOT.jar
-
-# Terminal 2: API
-cd fraud-detection-api
-mvn spring-boot:run
-
-# Terminal 3: Data Generator
-cd fraud-data-generator
-mvn spring-boot:run
+mvn clean package -DskipTests
+cd ..
 ```
 
-### 3. Start Frontend
-
-```bash
-cd fraud-detection-frontend
-npm install
-npm start
-```
-
-### 4. Access Applications
-
-| Service | URL |
-|---------|-----|
-| Frontend Dashboard | http://localhost:3000 |
-| API | http://localhost:8082 |
-| Kafka UI | http://localhost:8080 |
-
-## Fraud Detection Rules
-
-| Rule Type | Description |
-|-----------|-------------|
-| `VELOCITY_CHECK` | Multiple transactions in short time |
-| `AMOUNT_THRESHOLD` | Transaction exceeds limit |
-| `LOCATION_ANOMALY` | Impossible travel detection |
-| `TIME_ANOMALY` | Unusual transaction time |
-| `DUPLICATE_TRANSACTION` | Duplicate detection |
-| `BEHAVIORAL_ANOMALY` | Deviation from normal behavior |
-
-## AWS Deployment (CDK)
-
-See [cdk-infrastructure/README.md](cdk-infrastructure/README.md) for production deployment.
+### 2. Deploy to AWS
 
 ```bash
 cd cdk-infrastructure
 npm install
-cdk deploy -c environment=dev
+
+# Get your IP for frontend access
+curl -s https://checkip.amazonaws.com
+
+# Deploy (replace YOUR_IP)
+npx cdk deploy -c allowedIps="YOUR_IP/32" --region eu-west-2
 ```
 
-## Security Scanning
+**Note**: CDK automatically packages the Flink JAR and uploads it to S3.
+
+**Deployment time**: ~15-20 minutes
+
+### 3. Access the Dashboard
+
+After deployment, CDK outputs the `FrontendUrl`:
+```
+FraudDetection-dev.FrontendUrl = http://FraudD-Front-XXXXX.eu-west-2.elb.amazonaws.com
+```
+
+Open this URL in your browser.
+
+## Using the System
+
+### Start Data Generator
+
+1. Click "Start" in the Data Generator section
+2. Transactions flow through Kafka → Flink → DynamoDB
+3. Fraud alerts appear in real-time
+
+### Simulate Attacks
+
+Test fraud detection with attack buttons:
+- **Velocity Attack** - Rapid transactions
+- **High Amount** - Large transactions
+- **Location Hopping** - Impossible travel
+- **Duplicate Txn** - Duplicate detection
+
+## Fraud Detection Rules
+
+| Rule Type | Trigger Condition |
+|-----------|-------------------|
+| `VELOCITY_CHECK` | >3 transactions in 5 minutes |
+| `AMOUNT_THRESHOLD` | Amount > $10,000 |
+| `LOCATION_ANOMALY` | >500km travel in <1 hour |
+| `TIME_ANOMALY` | Transactions at 2am-5am |
+| `DUPLICATE_TRANSACTION` | Same amount/merchant in 10 min |
+| `BEHAVIORAL_ANOMALY` | Pattern deviation |
+
+Rules are stored in DynamoDB and update dynamically via DynamoDB Streams.
+
+## Monitoring
+
+### Flink Application
 
 ```bash
-# Run all security checks
-./scripts/security-scan-all.sh
+# View logs
+aws logs tail /aws/kinesis-analytics/fraud-detection-flink-dev \
+  --follow --region eu-west-2
 
-# CDK only
-cd cdk-infrastructure && cdk synth 2>&1 | grep -E "^\[Error"
-
-# Frontend only
-cd fraud-detection-frontend && npm audit
-
-# Java backends
-cd fraud-detection-api && mvn dependency-check:check
-cd fsi-streaming-project && mvn dependency-check:check
+# Check status
+aws kinesisanalyticsv2 describe-application \
+  --application-name fraud-detection-flink-dev \
+  --region eu-west-2
 ```
 
-## Environment Variables
+### ECS Services
 
-### Local Development
 ```bash
-# API
-AWS_REGION=us-east-1
-KAFKA_BOOTSTRAP_SERVERS=localhost:9092
+# List services
+aws ecs list-services --cluster FraudDetection-dev --region eu-west-2
 
-# Flink
-KAFKA_BOOTSTRAP_SERVERS=localhost:9092
+# Check service health
+aws ecs describe-services \
+  --cluster FraudDetection-dev \
+  --services fraud-detection-api \
+  --region eu-west-2
 ```
 
-### AWS (set in CDK)
-- MSK bootstrap servers (auto-configured)
-- DynamoDB tables (auto-created)
-- IAM roles (auto-provisioned)
+## Security Features
+
+- ✅ VPC with private subnets
+- ✅ MSK with IAM authentication
+- ✅ DynamoDB encryption (KMS)
+- ✅ ALB IP whitelisting
+- ✅ ECS task IAM roles (least privilege)
+- ✅ VPC endpoints for AWS services
+- ✅ Security group isolation
+
+## Cleanup
+
+```bash
+cd cdk-infrastructure
+npx cdk destroy -c allowedIps="YOUR_IP/32" --region eu-west-2 --force
+```
+
+**Note**: If VPC deletion fails, wait 10-15 minutes for AWS to clean up network interfaces, then retry.
+
+## Troubleshooting
+
+### Flink Not Starting
+- Check CloudWatch logs for errors
+- Verify IAM permissions for DynamoDB/MSK
+- Check VPC connectivity
+
+### ECS Tasks Failing
+- Verify VPC endpoints exist (ECR, S3, CloudWatch)
+- Check security group rules allow outbound HTTPS
+- Verify IAM task roles have required permissions
+
+### Stack Deletion Stuck
+```bash
+# Skip problematic resources and continue
+aws cloudformation continue-update-rollback \
+  --stack-name FraudDetection-dev \
+  --region eu-west-2 \
+  --resources-to-skip RESOURCE_ID
+```
+
+## Cost Estimate
+
+Monthly cost (dev environment):
+- MSK Express: ~$150
+- Managed Flink: ~$100
+- ECS Fargate: ~$50
+- DynamoDB: ~$10
+- **Total**: ~$310/month
 
 ## License
 
