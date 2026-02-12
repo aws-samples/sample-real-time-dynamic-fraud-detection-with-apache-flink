@@ -63,6 +63,10 @@ logs/
 *.tmp
 *.bak
 *.cache
+
+# CDK Nag output files (may contain sensitive infrastructure details)
 CDK_NAG_FULL_OUTPUT.txt
-SECURITY_VULNERABILITY_ASSESMENT.md
-cdk-nag-output.txt
+**/cdk-nag-output.txt
+
+# Security assessment docs (generated, not source)
+SECURITY_VULNERABILITY_ASSESSMENT.md
