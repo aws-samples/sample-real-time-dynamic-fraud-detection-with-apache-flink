@@ -64,4 +64,5 @@ logs/
 *.bak
 *.cache
 CDK_NAG_FULL_OUTPUT.txt
+SECURITY_VULNERABILITY_ASSESMENT.md
 cdk-nag-output.txt
