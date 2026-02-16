@@ -64,8 +64,11 @@ npm install
 # Get your IP for frontend access
 curl -s https://checkip.amazonaws.com
 
+# Bootstrap your environment (replace YOUR_IP)
+npx cdk bootstrap -c allowedIps="YOUR_IP/32" --region eu-west-1
+
 # Deploy (replace YOUR_IP)
-npx cdk deploy -c allowedIps="YOUR_IP/32" --region eu-west-2
+npx cdk deploy -c allowedIps="YOUR_IP/32" --region eu-west-1
 ```
 
 **Note**: CDK automatically packages the Flink JAR and uploads it to S3.
