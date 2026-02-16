@@ -49,7 +49,7 @@ export class MskConstruct extends Construct {
     // Note: Express brokers do NOT support CloudWatch logging or storageMode parameter
     this.cluster = new msk.CfnCluster(this, 'FraudDetectionMskCluster', {
       clusterName: `fraud-detection-${env}`,
-      kafkaVersion: props.kafkaVersion ?? '3.6.0',
+      kafkaVersion: props.kafkaVersion ?? '3.9.0',
       numberOfBrokerNodes: props.numberOfBrokerNodes ?? 3,
       
       brokerNodeGroupInfo: {
