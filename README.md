@@ -73,7 +73,7 @@ npx cdk deploy -c allowedIps="YOUR_IP/32" --region eu-west-1
 
 **Note**: CDK automatically packages the Flink JAR and uploads it to S3.
 
-**Deployment time**: ~15-20 minutes
+**Deployment time**: ~30-40 minutes (because of the MSK Cluster)
 
 ### 3. Access the Dashboard
 
