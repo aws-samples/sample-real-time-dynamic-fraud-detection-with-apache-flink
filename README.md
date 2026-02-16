@@ -92,12 +92,12 @@ The Managed Flink application is deployed in a stopped state. You need to start 
 # Start the Flink application
 aws kinesisanalyticsv2 start-application \
   --application-name fraud-detection-flink-dev \
-  --region eu-west-2
+  --region eu-west-1
 
 # Verify it's running
 aws kinesisanalyticsv2 describe-application \
   --application-name fraud-detection-flink-dev \
-  --region eu-west-2 \
+  --region eu-west-1 \
   --query 'ApplicationDetail.ApplicationStatus'
 ```
 
