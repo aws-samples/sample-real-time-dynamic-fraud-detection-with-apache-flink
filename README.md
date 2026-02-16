@@ -84,6 +84,34 @@ FraudDetection-dev.FrontendUrl = http://FraudD-Front-XXXXX.eu-west-2.elb.amazona
 
 Open this URL in your browser.
 
+### 4. Start the Flink Application
+
+The Managed Flink application is deployed in a stopped state. You need to start it manually:
+
+```bash
+# Start the Flink application
+aws kinesisanalyticsv2 start-application \
+  --application-name fraud-detection-flink-dev \
+  --region eu-west-2
+
+# Verify it's running
+aws kinesisanalyticsv2 describe-application \
+  --application-name fraud-detection-flink-dev \
+  --region eu-west-2 \
+  --query 'ApplicationDetail.ApplicationStatus'
+```
+
+The application status should transition from `STARTING` to `RUNNING` (this takes 2-3 minutes).
+
+To stop the application:
+
+```bash
+aws kinesisanalyticsv2 stop-application \
+  --application-name fraud-detection-flink-dev \
+  --region eu-west-2 \
+  --force
+```
+
 ## Using the System
 
 ### Start Data Generator
