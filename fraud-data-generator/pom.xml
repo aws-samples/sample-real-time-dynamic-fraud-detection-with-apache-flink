@@ -22,7 +22,7 @@
     <properties>
         <java.version>11</java.version>
         <jackson-bom.version>2.15.4</jackson-bom.version>
-        <kafka.version>3.7.0</kafka.version>
+        <kafka.version>3.9.2</kafka.version>
         <aws-msk-iam.version>2.2.0</aws-msk-iam.version>
         <aws-sdk-bom.version>2.25.0</aws-sdk-bom.version>
     </properties>
